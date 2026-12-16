@@ -1,0 +1,6 @@
+{
+  "guacamoleVersion": "1.6.0",
+  "name": "JIS Kana Input",
+  "namespace": "jiskana",
+  "js": ["jis-auto.js"]
+}
