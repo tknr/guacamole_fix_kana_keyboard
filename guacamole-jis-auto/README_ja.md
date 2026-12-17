@@ -1,45 +1,36 @@
-# Guacamole 1.6.0 用 JIS かな入力自動適用 1.0
+# Guacamole JISかな入力 1.1 試験版
 
-既に ja-jp-kana（RDP）、ja-kana（VNC）と手動版 jis.js で動作する環境に、ブラウザ側の自動適用だけを追加します。WAR、guacd、QEMU の変更はありません。Guacamole の拡張ディレクトリから全利用者に配信し、設定は初期状態で無効です。
+Guacamole Web 1.6.0 用です。旧版の「ー／ろ」設定は引き継ぎ、Shift 補正は初期状態ではオフです。接続元 IME はオフにします。前のコンソールスクリプトは併用せず、ページを再読み込みして解除してください。
 
-## 導入
+## 旧版からの切替
 
-GUACAMOLE_HOME が /etc/guacamole の場合の例です。別の設定ディレクトリを使用している場合は読み替えてください。作業は SSH またはローカル端末で行い、Tomcat 再起動前に他の利用者にも知らせてください。Tomcat 上の他のアプリも一時停止します。
-
-```bash
-cd ~/Downloads/firefox/guacamole-jis-auto
-sha256sum -c SHA256SUMS
-sudo mkdir -p /etc/guacamole/extensions
-sudo install -m 0644 jis-kana-auto-1.0.jar /etc/guacamole/extensions/
-sudo systemctl restart tomcat9
-```
-
-1. Firefox で Ctrl+Shift+R で再読み込みしてログイン。旧 jis.js とブックマークレットは実行しません。
-2. Ubuntu の単独接続を開き Ctrl+Alt+Shift でサイドメニューを開きます。上部の「JISかな入力（ー／ろ）」にチェックし、同じ操作で閉じます。
-3. Windows 11 でも同様に一度だけ有効にします。別のブラウザやプロファイルでは再度設定が必要です。
-4. 一度タブを閉じて再接続し、接続元 IME はオフ、接続先はかな入力で「ろーろーろー」を確認します。英数で Shift＋ー は |、Shift＋ろ は _ を確認します。
-
-設定は同じブラウザの localStorage にアプリのパスと接続識別子ごとに保存します。同一プロファイル・同一接続IDではログインユーザーが違っても共有されます。サイトデータ削除時に消えます。入力履歴の保存や外部送信はありません。複数接続の同時表示は対象外です。
-
-## トラブル対応
-
-接続画面の Firefox コンソールで window.GuacJIS?.enabled() を確認。true は有効、false は無効です。チェックが見えない場合でも window.GuacJIS.enable() または window.GuacJIS.disable() が使えます。undefined の場合は GUACAMOLE_HOME、キャッシュと Tomcat ログを確認します。
+SSH など別の管理経路を使います。Tomcat の再起動は他の利用者とアプリにも影響します。展開先で次を実行します。
 
 ```bash
-sudo journalctl -u tomcat9 -n 250 --no-pager | grep -Ei 'GUACAMOLE_HOME|jiskana|JIS Kana|extension'
+sudo bash switch.sh install && sudo systemctl restart tomcat9
 ```
 
-## 解除
+/etc/guacamole/extensions/jis-kana-auto-1.0.jar を /var/backups/guacamole-jis-auto/ に退避します。1.0 と 1.1 を同時に配置しないでください。guacd、QEMU、WAR は変更しません。
 
-対象接続ごとにチェックを外します。完全に削除するには次を実行しブラウザを再読み込みします。元の手動版に戻ります。
+Firefox で Ctrl+Shift+R で再読込し単独接続します。Ctrl+Alt+Shift でサイドメニューを開き、Ubuntu の接続では「JISかな入力（ー／ろ）」と「xrdp かな Shift補正」の両方をオンにします。Windows では前者だけをオンにします。設定はサイトデータに接続ごとに保存されます。
+
+**Shift補正は接続先のIME状態を検出できません。** オンの間は Shift+0 を ~、Shift+^ を ^ として送ります。英数で ~ を入力するときなどは Shift 補正だけオフにします。
+
+## 確認
+
+1. Shift なしで Backspace 左と右 Shift 左を交互に押し「ーろーろ」を確認。
+2. Shift を押しながら数字段「ぬふぁぅぇぉゃゅょをほへー」を確認。
+3. Shift を離し、もう一度「ーろーろ」を確認。
+4. Firefox のコンソールで window.GuacJIS?.status() を実行。lastYen は Shift なしの IntlYen の直近の処理状態だけをメモリ上に保持します。実際の送信結果は WS で 3.key を絞り込み、165 と 92 を確認します。xev の期待値は順に 133 と 211 です。
+
+## 戻す場合
 
 ```bash
-sudo rm /etc/guacamole/extensions/jis-kana-auto-1.0.jar
-sudo systemctl restart tomcat9
+sudo bash switch.sh restore && sudo systemctl restart tomcat9
 ```
 
-## 検証
+Firefox で再読み込みします。旧版は Shift 補正設定を参照しません。
 
-src に JAR の内容、test-results.txt にテスト結果を同梱。Node.js 20 以降と unzip があれば node test.cjs /path/to/guacamole-1.6.0.war で合成入力を再現できます。添付 WAR の all.min.js を使い、DOM とストレージを模擬。負数はキー解放。実機の Tomcat 起動、Firefox のメニュー表示、再接続は未検証です。
+## テスト範囲
 
-https://guacamole.apache.org/doc/gug/guacamole-ext.html
+node test.cjs /path/to/guacamole-1.6.0.war で合成イベントを再生できます。元の WAR から取り出した all.min.js も指定可能です。再現テストは Node.js 上で DOM とストレージを模擬しています。Firefox、Tomcat、xrdp の実機では 1.1 は未検証です。症状が続く場合、ステータスと該当キーだけの送信値を確認してください。
