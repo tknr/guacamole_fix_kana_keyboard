@@ -1,6 +1,8 @@
 # AI_CONTEXT.md
 
-更新日: 2026-12-24
+
+実機は X11、Fcitx5 5.1.7 と fcitx5-mozc 2.28。IBus もインストール済みだが、実際は Fcitx5 を使用。v1.2.1 では [Fcitx5 用手順](../guacamole-jis-auto/FCITX5-1.2.1.md) を優先する。
+更新日: 2026-12-28
 
 ## 目的
 
@@ -41,7 +43,7 @@ Apache Guacamole 経由で日本語 JIS 106/109 キーボードを使用し、�
 | README.md | 全体の導入と確認済み事項 |
 | guacamole-jis-auto/src/jis-auto.js | 自動適用・接続ごとの設定・キー変換 |
 | guacamole-jis-auto/src/guac-manifest.json | Guacamole 拡張の定義 |
-| guacamole-jis-auto/jis-kana-auto-1.1.jar | 現行の配布物 |
+| guacamole-jis-auto/jis-kana-auto-1.1.jar | 実機導入済みの基準版 |
 | guacamole-jis-auto/switch.sh / SHA256SUMS | 1.0 ↔ 1.1 切替・配布物の検証 |
 | guacamole-jis-auto/test.cjs | JAR の合成イベント回帰テスト |
 | guacamole-jis-kana/jis.js / bookmarklet.txt | 手動送信テスト用 |
@@ -68,6 +70,6 @@ ON の場合、対象イベントの keyCode は Equal が 10160、Digit0 が 10
 
 - 既存の「ー／ろ」補正および Windows 11 VNC 互換性を維持する。
 - 英数時の Shift + ^ → ~、かな入力時の「を」「へ」などの両立を目指す。
-- 設定切替を省力化する。接続先 IME 状態の取得が可能かは未調査であり、確実でない推定を前提にしない。
+- 設定切替を省力化する。v1.2 試験版では GNOME Shell 46 の Mozc 選択状態を RDP 静的チャネルで受信する。詳細は [導入手順](../guacamole-jis-auto/IME-1.2.md) を参照。
 - 既存の成果物・テストを優先し、必要最小限の差分で対応する。
 - 実機操作はユーザーが行える手順・復旧方法を提示し、成果物は原則パッチ形式とする。

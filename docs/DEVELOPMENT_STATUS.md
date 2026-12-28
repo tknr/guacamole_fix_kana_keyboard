@@ -1,8 +1,39 @@
 # DEVELOPMENT_STATUS.md
 
-最終更新: 2026-12-24
+最終更新: 2026-12-28
 
-## 現在の状態
+## v1.2.4-r1（終了処理）
+
+- v1.2.4 実機で Fcitx5 → XRDP → Firefox の A/K/A 切替、英数・かな8項目、送信停止後の mode=? / shift=false を確認。停止直前は英数のため K からの直接復帰は未確認。
+- Ctrl+C で子プロセスの読み取り待ちに届く KeyboardInterrupt を処理。既存の finally でチャネルを閉じる。模擬 API で割り込み時の解放、通常エラーの伝播を確認。実機での停止・再開は未検証。JAR・設定変更なし。
+
+## v1.2.4 試験版（Fcitx5）
+
+- v1.2.3 実機で match=gnome を確認。menu-0-checked-0 のまま。元の IconName は v1.2.3 では確認できない。
+- アイコン表記差と日英の選択項目名に対応。模擬 D-Bus と SHA256 を検証。実機は --probe で raw、nodes、toggles、labels と mode の対応を確認待ち。JAR・送信 API は変更なし。
+
+## v1.2.3 試験版（Fcitx5）
+
+- v1.2.2 実機で state=2 im=mozc ui=classicui source=no-item が継続。GNOME AppIndicator の @/ 区切りが旧処理で除外される問題を再現・修正。実機原因は未確定。
+- 模擬 D-Bus による GNOME 形式、通常形式、メニュー、別 PID、空一覧の検証成功。次は --probe で match とモード変化を確認。JAR と送信 API は変更なし。
+
+## v1.2.2 試験版
+
+- v1.2.1 の実機では state=1 im=mozc icon=- のまま。原因未確定。通知メニューの選択状態を追加取得し、取得経路を表示。模擬 D-Bus で選択なし・重複・モード切替・通知領域なしを確認。実機は --probe で再確認待ち。
+
+## v1.2.1 試験版（Fcitx5）
+
+- 実機で xrdpapi_10 とライブラリ読み込み成功。Fcitx5 5.1.7 + Mozc、State 1 と mozc を観測。jisime は未設定。
+- v1.2 JAR を維持し、GNOME 拡張に代わるユーザー起動の送信元を追加。モード分類と模擬 D-Bus テスト成功。一時バス起動は作業環境で禁止。実機の IconName、通信、入力は未検証。次は --probe で A → K → A を確認。
+
+## v1.2 試験版（main 807e426 基準、実機未導入）
+
+- [導入・復旧と実機試験](../guacamole-jis-auto/IME-1.2.md)。GNOME Shell 46 の Mozc プロパティ → libxrdpapi → jisime → 接続別の Shift 補正。初期 OFF。未受信・不明・2.5 秒無通知で手動値に戻す。
+- 自動試験成功。配布 JAR と Apache 1.6.0 の単体 Keyboard.js を使った合成イベント、接続分離、切断、押下途中の変更、模擬 InputMode と送信 API、構文・ハッシュ検査、仮ディレクトリでの 1.1 → 1.2 → 1.1 復旧。単体版は node test.cjs /path/to/Keyboard.js で専用 SHA256 を検証。WAR / all.min.js の従来ハッシュ検査も維持。
+- 未検証。実機 WAR、Ubuntu 同梱 Mozc のプロパティ、GNOME 拡張起動、静的チャネル疎通、Firefox のフック、切替遅延、VNC 回帰。次は英数→ひらがな→英数で mode と実入力を照合する。
+- 以下は v1.1 までの履歴。
+
+## 2026-12-24 の状態
 
 - リポジトリ: https://github.com/tknr/guacamole_fix_kana_keyboard
 - 基準ブランチ: main（文書追加前の取得時点: b9201d80dc35fc70df9c60c2b0f5a11be828388d）
@@ -57,7 +88,7 @@ XLookupString gives 1 bytes: (7e) "~"
 - 今回は VNC の回帰テスト、長押し・同時押し、接続切替時のキー状態を再検証していない。
 - 接続先の Mozc / IBus の実際の英数・かなモードをブラウザ側へ安全に伝える方法は未設計。単純な切替キーの追跡だけでは状態のずれが起こり得る。
 
-## 次の課題（v1.2 候補、優先順）
+## v1.1 時点の計画
 
 1. リモート IME 状態を取得して Shift 補正を自動切替できるか調査する。必要な追加構成、権限、同期、接続単位の分離も検討する。
 2. 自動連動が困難な場合は手動ショートカットと補正状態の表示を検討する。既存の Guacamole ショートカットや IME キーとの競合を避ける。

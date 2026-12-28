@@ -1,0 +1,7 @@
+{
+  "uuid": "jisime@tknr",
+  "name": "JIS Mozc for XRDP",
+  "description": "XRDP の jisime チャネルに入力モードのみ通知します（かな配列用）。",
+  "shell-version": ["46"],
+  "version": 1
+}
