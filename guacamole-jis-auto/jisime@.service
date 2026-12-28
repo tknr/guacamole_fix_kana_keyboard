@@ -1,0 +1,17 @@
+[Unit]
+Description=Guacamole JIS Mozc for XRDP display %i
+PartOf=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=6
+
+[Service]
+Type=exec
+Environment=DISPLAY=:%i.0
+Environment=XDG_RUNTIME_DIR=%t
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=%t/bus
+ExecStart=/usr/bin/python3 -I "%h/.local/share/guac-jisime/fcitx5-ime.py" --managed
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=4
+UMask=0077
+NoNewPrivileges=yes

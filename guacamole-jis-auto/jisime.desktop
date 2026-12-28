@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Guacamole JIS Mozc (XRDP)
+OnlyShowIn=GNOME;
+Exec=/bin/bash "@HOME@/.local/share/guac-jisime/ime-service.sh" login
+Terminal=false

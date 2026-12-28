@@ -1,5 +1,7 @@
 """Fcitx5 用。XRDP のユーザー端末で --probe または --run を指定する。"""
 import argparse
+import fcntl
+import stat
 import os
 import re
 import subprocess
@@ -235,25 +237,44 @@ class Reader:
             return '?', 'Fcitx5 D-Bus or DISPLAY unavailable'
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument('--probe', action='store_true', help='状態変化と5秒ごとの状態を表示。送信なし')
-    group.add_argument('--run', action='store_true', help='jisime へ送信')
-    parser.add_argument('--engine-only', action='store_true', help='アイコン不在時のみ State で近似')
-    args = parser.parse_args()
-    display = display_number(os.getenv('DISPLAY', ''))
-    if display is None or not Path('/run/xrdp/sockdir/xrdpapi_' + display).is_socket():
-        parser.error('XRDP セッションの端末で実行してください')
+def socket_id(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    if stat.S_ISSOCK(info.st_mode) and info.st_uid == os.getuid():
+        return info.st_dev, info.st_ino, info.st_ctime_ns
+    return None
+
+
+def display_lock(display):
+    runtime = Path(os.environ['XDG_RUNTIME_DIR'])
+    lock = (runtime / ('jisime-' + display + '.lock')).open('a')
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        lock.close()
+        raise SystemExit('この DISPLAY では既に送信中です')
+    return lock
+
+
+def serve(args, display, path, identity):
     reader = Reader(Gio.bus_get_sync(Gio.BusType.SESSION, None), display)
     child = None
     previous = None
     deadline = 0
+    check_at = 0
     try:
-        if args.run:
+        if not args.probe:
             child = subprocess.Popen(['/usr/bin/python3', '-I', str(ROOT / 'jisime@tknr/send.py')],
                                      stdin=subprocess.PIPE)
         while True:
+            if args.managed and time.monotonic() >= check_at:
+                if socket_id(path) != identity:
+                    return
+                check_at = time.monotonic() + 1
+            if child and child.poll() is not None:
+                sys.exit('XRDP sender stopped')
             sample = reader.read(args.engine_only)
             mode, detail = sample
             now = time.monotonic()
@@ -266,8 +287,6 @@ def main():
                 deadline = now + 0.7
             previous = sample
             time.sleep(0.10)
-    except KeyboardInterrupt:
-        pass
     except BrokenPipeError:
         sys.exit('XRDP sender stopped')
     finally:
@@ -280,5 +299,35 @@ def main():
                 child.wait()
 
 
+def main():
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--probe', action='store_true', help='状態変化と5秒ごとの状態を表示。送信なし')
+    group.add_argument('--run', action='store_true', help='jisime へ送信')
+    group.add_argument('--managed', action='store_true', help='ユーザーサービス用。XRDP の再接続を待つ')
+    parser.add_argument('--engine-only', action='store_true', help='アイコン不在時のみ State で近似')
+    args = parser.parse_args()
+    display = display_number(os.getenv('DISPLAY', ''))
+    if display is None:
+        parser.error('XRDP の DISPLAY が必要です')
+    path = Path('/run/xrdp/sockdir/xrdpapi_' + display)
+    identity = socket_id(path)
+    if not identity and not args.managed:
+        parser.error('XRDP セッションの端末で実行してください')
+    if args.probe:
+        return serve(args, display, path, identity)
+    with display_lock(display):
+        while True:
+            if identity:
+                serve(args, display, path, identity)
+            if not args.managed:
+                return
+            time.sleep(1)
+            identity = socket_id(path)
+
+
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass
