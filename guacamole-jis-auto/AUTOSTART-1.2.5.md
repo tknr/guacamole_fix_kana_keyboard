@@ -22,7 +22,11 @@ bash ime-service.sh status
 - 自動起動の対象はこのユーザーの XRDP セッション。信頼できる接続でのみ導入する。ブラウザで自動切替を OFF にしても送信自体は続く。停止には stop を使う。送信内容はモードのみ。
 - ログイン時のソケット待ちは最大30秒。GNOME の自動起動が無効、ユーザーサービスで DISPLAY 未設定、起動が遅い場合は手動 start で切り分ける。サービスが running でも待機中の場合があり、通信成功はブラウザで確認する。
 
-## 実機試験
+## 実機で確認した動作（2026-12-28）
+
+Guacamole だけの切断では再接続後も同じ親子プロセスが動作し、GNOME 再ログインでは新しい親子プロセスが自動起動した。同じ DISPLAY での追加起動は拒否された。親プロセスの異常終了後は systemd が5秒後に再起動し、Firefox の自動切替と実入力も復帰した。[検証記録と未実施項目](../docs/DEVELOPMENT_STATUS.md)
+
+## 導入後の確認手順
 
 1. status で LoadState=loaded、ActiveState=active、SubState=running、MainPID が非ゼロ、ソケット OK。Firefox で window.GuacJIS?.status() の auto と hook が true、英数 A/false → かな K/true → 英数 A/false。~、を、へ、ーろを確認。
 2. 手動 --run を追加せず、Guacamole だけ切断して同じセッションに再接続。上記の切替が復帰するか確認。状態が ? のままなら status を確認する。

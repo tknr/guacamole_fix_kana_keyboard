@@ -9,6 +9,14 @@ Apache Guacamole 経由で日本語 JIS キーボードのかな入力を使う�
 | ー | `IntlYen` | 165（yen） | `0x7D` |
 | ろ | `IntlRo` | 92（backslash） | `0x73` |
 
+## v1.2.5 — XRDP の Mozc に合わせて Shift 補正を自動切替
+
+Ubuntu 24.04 の GNOME / X11 と Fcitx5 + Mozc（かな配列）で、英数時は補正 OFF、かな時は ON に切り替わります。Guacamole の再接続、GNOME 再ログイン、二重起動防止、異常終了からの自動復旧と復旧後の実入力を[実機で確認しました](docs/DEVELOPMENT_STATUS.md)。
+
+- 初めて設定する場合は下記のキーマップ設定と[自動適用拡張の手順](guacamole-jis-auto/README_ja.md)を参照してください。
+- v1.2.4-r1 で手動送信が動作している場合は[自動起動の設定](guacamole-jis-auto/AUTOSTART-1.2.5.md)だけで移行できます。JAR の交換やサーバーの再起動は不要です。
+- Windows VNC では Mozc 自動切替を OFF にします。以下の VNC の動作確認は過去の記録です。
+
 ## 導入手順
 
 **接続先に合わせた設定とブラウザ側の変換を組み合わせて使います。** RDP と VNC の片方だけを使う場合は、該当する行の手順だけを実施してください。
@@ -19,7 +27,7 @@ Apache Guacamole 経由で日本語 JIS キーボードのかな入力を使う�
 | VNC → QEMU | QEMU ホストに `ja-kana` を追加し、仮想マシンの VNC の `keymap` に指定して完全停止後に起動 | [VNC の導入・復旧](guacamole-jis-kana/README_ja.md) |
 
 1. [手動テストと接続先の設定](guacamole-jis-kana/README_ja.md)に従い、`jis.js` でキーの送信値と接続先のかな入力を確認します。手順中の作業ディレクトリと仮想マシン名は環境に合わせて読み替えてください。
-2. [自動適用拡張の導入・解除](guacamole-jis-auto/README_ja.md)に従い、Tomcat 側に `jis-kana-auto-1.0.jar` を導入します。Guacamole の WAR は変更しません。
+2. [自動適用拡張の導入・解除](guacamole-jis-auto/README_ja.md)に従い、Tomcat 側には対象版の JAR を1つだけ配置します。v1.2.5 では `jis-kana-auto-1.2.jar` を使います。Guacamole の WAR は変更しません。
 3. Firefox でページを再読み込みし、対象の接続を開きます。**Ctrl + Alt + Shift** でメニューを開き、**JISかな入力（ー／ろ）** を接続ごとに有効にします。以降、手動版の `jis.js` は実行しません。
 
 guacd や Tomcat を再起動すると接続が切れます。作業前に SSH など別の管理経路を確保してください。

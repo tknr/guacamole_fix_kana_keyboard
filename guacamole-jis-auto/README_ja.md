@@ -1,10 +1,18 @@
-> Fcitx5 で手動送信を確認済みの場合は [v1.2.5 自動起動と再接続](AUTOSTART-1.2.5.md) を参照。
+# Guacamole JISかな入力 — v1.2.5
 
-> Fcitx5 + Mozc は [v1.2.1 の手順](FCITX5-1.2.1.md) を先に参照。GNOME 拡張は使わない。
+XRDP 接続先の Fcitx5 + Mozc に合わせ、Firefox 側の Shift 補正を自動で切り替えます。v1.2.5 は送信プロセスの起動管理を更新した版で、`window.GuacJIS?.status()` の `version` は引き続き `"1.2"` です。
 
-> v1.2 試験版（Mozc 自動切替）の導入・復旧は [IME-1.2.md](IME-1.2.md) を参照。以下は v1.1 用です。
+## Fcitx5 での導入と確認
 
-# Guacamole JISかな入力 1.1 試験版
+1. [Fcitx5 用手順](FCITX5-1.2.1.md)で入力モードの判定、静的チャネル `jisime`、JAR v1.2 と手動送信を確認します。IBus 用 GNOME 拡張は併用しません。
+2. [自動起動と再接続](AUTOSTART-1.2.5.md)に従って手動送信を停止し、XRDP 内でユーザーサービスを導入します。導入済みなら再インストールは不要です。
+3. 対象の RDP 接続で Ctrl+Alt+Shift を押し、「JISかな入力（ー／ろ）」と「xrdp Mozc 自動切替」を ON、「xrdp かな Shift補正」を OFF にします。最後の設定は受信できないときの手動値です。
+
+英数 → ひらがな → 英数で `mode/shift` が `A/false → K/true → A/false` に変われば連動しています。実機ではサービスの異常終了後も自動で復帰し、`~をへーろ~` を入力できました。[試験結果と未検証事項](../docs/DEVELOPMENT_STATUS.md)
+
+## 旧版 v1.1 の導入・復旧
+
+以下は v1.0 と v1.1 の切替専用です。v1.2.5 の管理には `ime-service.sh` を使います。
 
 Guacamole Web 1.6.0 用です。旧版の「ー／ろ」設定は引き継ぎ、Shift 補正は初期状態ではオフです。接続元 IME はオフにします。前のコンソールスクリプトは併用せず、ページを再読み込みして解除してください。
 
@@ -39,4 +47,4 @@ Firefox で再読み込みします。旧版は Shift 補正設定を参照し�
 
 ## テスト範囲
 
-node test.cjs /path/to/guacamole-1.6.0.war で合成イベントを再生できます。元の WAR から取り出した all.min.js も指定可能です。再現テストは Node.js 上で DOM とストレージを模擬しています。Firefox、Tomcat、xrdp の実機では 1.1 は未検証です。症状が続く場合、ステータスと該当キーだけの送信値を確認してください。
+node test.cjs /path/to/guacamole-1.6.0.war で合成イベントを再生できます。元の WAR から取り出した all.min.js も指定可能です。再現テストは Node.js 上で DOM とストレージを模擬しています。この節は v1.1 配布時点の記録です。症状が続く場合、ステータスと該当キーだけの送信値を確認してください。
